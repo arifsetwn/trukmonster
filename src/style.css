@@ -1,0 +1,478 @@
+:root {
+  color: white;
+  background: #0a0014;
+  font:
+    700 clamp(13px, 1.2vw, 23px) "Space Mono",
+    monospace;
+  --cyan: #00ffff;
+  --pink: #ff006e;
+  --title: 900 1em Orbitron, sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+}
+body > canvas,
+main,
+#home,
+#hud,
+#dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+[hidden] {
+  display: none !important;
+}
+#home {
+  background:
+    linear-gradient(90deg, #0a0014fa, #0a0014bd 25%, transparent 60%),
+    linear-gradient(
+      0deg,
+      #0a0014e8,
+      transparent 25%,
+      transparent 80%,
+      #0a001477
+    );
+}
+#home:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 3px, #0a001414 3px 4px);
+}
+.brand,
+.options,
+footer,
+.model,
+.menu,
+#score,
+#time,
+#speed,
+#nitro,
+#stop,
+#toast,
+#lesson {
+  position: absolute;
+  z-index: 1;
+}
+.brand,
+.options {
+  top: 5%;
+  height: 2.8em;
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+}
+.brand,
+.menu,
+footer,
+#score,
+#nitro {
+  left: 5%;
+}
+.brand {
+  font: var(--title);
+  letter-spacing: 0.16em;
+}
+.flag {
+  width: 2.4em;
+  height: 1.2em;
+  background: repeating-conic-gradient(var(--cyan) 0 25%, transparent 0 50%) 0
+    0/0.8em 0.8em;
+  transform: skew(-14deg);
+}
+.options,
+.model,
+#speed,
+#stop {
+  right: 5%;
+}
+button {
+  font: inherit;
+  color: white;
+  cursor: pointer;
+  background: #110829dd;
+  border: 1px solid #a587c1;
+  padding: 0.67em 1.15em;
+  text-transform: uppercase;
+  touch-action: none;
+  min-height: 44px;
+}
+button:focus-visible,
+button:hover,
+button.held {
+  outline: 2px solid white;
+  outline-offset: 4px;
+  background: #691355;
+}
+button:active {
+  filter: brightness(1.4);
+}
+.menu {
+  top: 50%;
+  transform: translateY(-49%);
+  font-size: clamp(12px, min(1.34vw, 2.35vh), 26px);
+}
+h1 {
+  font: var(--title);
+  font-size: 4.42em;
+  text-transform: uppercase;
+  transform: skew(-12deg);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  margin: 0 0 0 0.17em;
+  text-shadow:
+    0 0.055em #63145f,
+    0.03em 0.075em #100627;
+}
+h1 strong,
+h1 em {
+  font: inherit;
+  font-size: 1.35em;
+  color: var(--cyan);
+  text-shadow:
+    0 0.04em #166089,
+    0 0 0.24em #00ffff50;
+}
+h1 em {
+  font-size: 1.27em;
+  color: var(--pink);
+  text-shadow:
+    0 0.04em #98114f,
+    0 0 0.3em #ff006e66;
+}
+.menu p {
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin: 1.5em 0;
+}
+#play,
+#learn {
+  transform: skew(-9deg);
+  font: var(--title);
+  padding: 1.05em 1.4em;
+  letter-spacing: 0.02em;
+}
+#play,
+#dialog button:first-of-type,
+#start,
+#sensor,
+#gas,
+#go {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #0a0014;
+  box-shadow: 0 0 24px #00ffff48;
+}
+#play:hover,
+#gas.held,
+#start:hover {
+  background: white;
+}
+#learn {
+  margin-left: 1em;
+}
+.connect {
+  display: flex;
+  align-items: center;
+  gap: 1.2em;
+  margin-top: 2.05em;
+  font-size: 0.92em;
+}
+#qr {
+  width: 7em;
+  height: 7em;
+}
+.connect small,
+.connect span {
+  display: block;
+}
+.connect small,
+footer {
+  color: #d6c6e3;
+}
+#code {
+  font-size: 1.38em;
+  letter-spacing: 0.22em;
+  color: var(--cyan);
+}
+footer,
+.model {
+  bottom: 4%;
+  font-size: 0.9em;
+}
+footer b {
+  color: white;
+}
+.model {
+  font: var(--title);
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  transform: skew(-12deg);
+}
+.model i {
+  display: inline-block;
+  width: 3em;
+  height: 0.85em;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--pink) 0 20%,
+    transparent 20% 32%
+  );
+}
+#hud {
+  text-shadow: 1px 2px 6px #0a0014;
+  background: linear-gradient(
+    #0a0014aa,
+    transparent 20%,
+    transparent 83%,
+    #0a0014bb
+  );
+}
+#score,
+#time,
+#stop {
+  top: 5%;
+}
+#score,
+#time,
+#speed,
+#toast,
+#dialog {
+  font: var(--title);
+  font-size: 2.3em;
+}
+#speed,
+#nitro {
+  bottom: 6%;
+}
+#nitro {
+  width: 24%;
+  color: var(--cyan);
+}
+#nitro div {
+  height: 0.8em;
+  background: #130e33;
+  transform: skew(-15deg);
+}
+#nitro i {
+  display: block;
+  height: 100%;
+  background: var(--cyan);
+}
+#time,
+#lesson,
+#toast {
+  left: 50%;
+  transform: translateX(-50%);
+}
+#lesson {
+  bottom: 17%;
+  width: 80%;
+  text-align: center;
+  padding: 1em;
+  background: #0a0014dd;
+}
+#lesson button {
+  margin-left: 1em;
+}
+#toast {
+  top: 20%;
+  color: var(--cyan);
+  white-space: nowrap;
+}
+#dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: #0a0014ad;
+  font-size: 5em;
+}
+#dialog p {
+  font: 700 0.28em "Space Mono";
+  margin: 0;
+  max-width: 85%;
+}
+#dialog h2 {
+  margin: 0;
+  color: var(--cyan);
+  text-shadow: 0 0 28px #00ffff66;
+}
+#dialog button {
+  font-size: 0.26em;
+  min-width: 16em;
+}
+#debug {
+  position: absolute;
+  right: 1%;
+  top: 12%;
+  background: #0a0014cd;
+  padding: 1em;
+  font-size: 14px;
+  color: var(--cyan);
+  pointer-events: none;
+}
+.phone {
+  background: radial-gradient(ellipse at top, #351042, #0a0014 75%);
+  padding: 4vmin;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  text-align: center;
+  overflow: auto;
+}
+.phone header,
+.phone nav,
+.drive {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2vmin;
+}
+.phone header {
+  font: var(--title);
+  color: var(--cyan);
+  margin-bottom: 3vmin;
+}
+.phone button {
+  min-height: 48px;
+  flex: 1;
+  padding: 0.6em 0.3em;
+}
+#setup {
+  margin: 6vh auto;
+  max-width: 450px;
+}
+#setup button,
+#setup label,
+#start {
+  display: block;
+  margin: 1em auto;
+  width: 100%;
+}
+#meter {
+  height: 6px;
+  margin: 6vmin 0;
+  background: #422356;
+  position: relative;
+}
+#meter i {
+  position: absolute;
+  top: -6px;
+  background: var(--cyan);
+  width: 18px;
+  height: 18px;
+  left: 50%;
+}
+.drive button {
+  height: 38vh;
+  font: var(--title);
+  font-size: clamp(13px, 2.25vw, 24px);
+}
+#brake {
+  background: var(--pink);
+}
+@media (orientation: portrait) {
+  .drive {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .drive button {
+    grid-column: span 2;
+    height: 21vh;
+  }
+  .drive #right,
+  .drive #left {
+    grid-column: span 3;
+  }
+  .menu {
+    font-size: min(2.95vw, 1.6vh);
+    top: 15%;
+    transform: none;
+  }
+  #home {
+    background: linear-gradient(180deg, #0a0014ab, transparent 65%, #0a0014);
+  }
+  .brand {
+    font-size: 2.3vw;
+  }
+  .options {
+    font-size: 2.2vw;
+  }
+  footer {
+    font-size: 2.1vw;
+  }
+  .model {
+    bottom: 9%;
+  }
+  .connect {
+    position: absolute;
+    top: 61vh;
+  }
+  #score,
+  #time,
+  #speed {
+    font-size: 1.4em;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .menu {
+    font-size: 2.1vh;
+  }
+  .menu button {
+    min-height: 0;
+  }
+  .options button {
+    min-height: 0;
+    font-size: 0.75em;
+  }
+  footer {
+    font-size: 2vh;
+  }
+}
+#qr {
+  width: 9em !important;
+  height: 9em !important;
+}
+.menu {
+  font-size: min(1.34vw, 2.26vh);
+}
+#lesson {
+  bottom: auto;
+  top: 15%;
+  font-size: 0.9em;
+}
+#dialog:has(#reason) {
+  font-size: 4em;
+}
+@media (orientation: portrait) {
+  .menu {
+    font-size: min(2.95vw, 1.6vh);
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .menu {
+    font-size: 2.1vh;
+  }
+}
+#export {
+  position: fixed;
+  bottom: 4%;
+  right: 5%;
+  z-index: 3;
+}
+#bonus{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);color:#ffdf53;white-space:nowrap;font-size:1.1em}
+#roar,.titlePrize{color:#ffe04c}
+#roar{border-color:#ffe04c;background:#522287}
+#roar:disabled{opacity:.55}
+@media(max-aspect-ratio: 4/3){#bonus{bottom:13%;font-size:1em}}

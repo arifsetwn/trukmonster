@@ -1,0 +1,12 @@
+**
+!package.json
+!package-lock.json
+!index.html
+!server.mjs
+!tsconfig.json
+!public/
+!public/**
+!src/
+!src/**
+!tests/
+!tests/*.test.mjs
