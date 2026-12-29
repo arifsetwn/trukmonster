@@ -69,6 +69,10 @@ io.on("connection", (s) => {
       r.phone?.emit("state", d);
     }
   });
+  s.on("fx", (d) => {
+    if (r?.host === s && ["tone", "crush", "roar"].includes(d?.type))
+      r.phone?.volatile.emit("fx", d);
+  });
   s.on("input", (d) => {
     if (
       r?.phone !== s ||
@@ -89,9 +93,7 @@ io.on("connection", (s) => {
       r?.phone !== s ||
       !d ||
       d.id !== r.id ||
-      !["start", "reset", "pause", "ready", "roar", "calibrate"].includes(
-        d.key,
-      ) ||
+      !["start", "reset", "pause", "ready", "roar", "sound"].includes(d.key) ||
       typeof ack !== "function"
     )
       return;

@@ -24,12 +24,15 @@ Untuk produksi jalankan `npm run build` lalu `npm start`. Gunakan variabel PORT 
 - Belok dengan A/D atau panah kiri/kanan. Rem dengan S atau panah bawah. Terus tahan setelah berhenti untuk mundur. Tahan Shift bersama gas untuk nitro. Tekan R untuk reset dan Esc untuk menjeda.
 - Untuk Drift, tambah kecepatan lalu belok penuh lebih dari satu detik dan luruskan kembali. Untuk Donut, masuk ke area lingkaran biru di kanan, kurangi kecepatan hingga di bawah 28 km/jam, tahan gas dan belok penuh. Hantam mobil dan peti untuk tambahan skor.
 - Rangkaian atraksi dalam empat detik meningkatkan pengali hingga ×5. Hasil menyimpan rekor sesi sampai halaman dimuat ulang.
-- Untuk memakai HP, pindai QR sebelum memulai, lalu pilih **Pakai tombol** atau **Aktifkan sensor**. Kemudi miring memerlukan HTTPS tepercaya dan izin sensor. Di HTTP lokal gunakan tombol sentuh. Setelah putus koneksi, hubungkan kembali dalam 15 detik, pilih kontrol dan konfirmasi di layar utama. Keyboard dapat dipilih saat jeda.
-- Suara mesin dan nada permainan memerlukan interaksi pada browser layar utama bila autoplay diblokir.
+- Pindai QR di HP. Joystick otomatis terhubung tanpa sensor atau kalibrasi. Geser tuas ke atas untuk maju, serong untuk berbelok sambil melaju, dan ke bawah untuk mengerem lalu mundur. Lepas tuas untuk kembali netral. Tombol Gas, Rem, Nitro dan Aum juga tersedia untuk bermain dengan dua tangan.
+- Jika koneksi terputus, sambungkan kembali dalam 15 detik dan konfirmasi di layar utama. Keyboard dapat dipilih saat jeda.
+- Musik dan efek aktif secara default. Jika browser layar utama membatasi autoplay, tekan Mulai di HP untuk memutar audio di HP. Berinteraksi dengan layar utama akan memindahkan suara ke sana jika browser mengizinkan. Tombol suara di remote mengatur musik dan efek bersama.
+
+![Joystick HP dalam mode lanskap](preview/controller-landscape.jpg)
 
 ## Pemeriksaan dan batas versi ini
 
-`npm test` menguji aturan skor dan simulasi kendaraan. Saat server pengembangan berjalan, `node tests/browser.mjs` memakai Google Chrome lokal untuk simulasi layar utama dan HP. Pengujian desktop tidak membuktikan performa TV, sensor fisik, akurasi tilt, keterbacaan dari sofa, atau latensi jaringan nyata.
+`npm test` menguji aturan skor dan simulasi kendaraan. Saat server pengembangan berjalan, `node tests/browser.mjs` memakai Google Chrome lokal untuk simulasi layar utama dan HP. Pengujian desktop tidak membuktikan performa TV, kenyamanan joystick fisik, keterbacaan dari sofa, atau latensi jaringan nyata.
 
 ### Profil TV RAM 2 GB
 
@@ -45,7 +48,7 @@ F2 menampilkan statistik per lima detik. Jumlah geometri dan tekstur menunjukkan
 
 ## Aset
 
-Truk, ban, stadion, penonton, rintangan, tekstur dan marka dibuat prosedural di src/art.ts dan src/view.ts. Suara dibuat dengan Web Audio. Ikon dibuat di public/icon.svg. Font Orbitron dan Space Mono dibundel dari Fontsource, lisensi OFL ada pada masing-masing paket.
+Truk, ban, stadion, penonton, rintangan, tekstur dan marka dibuat prosedural di src/art.ts dan src/view.ts. Efek suara memakai Web Audio. Musik orisinal Raptor Rally diputar berulang dari public/raptor-rally.mp3. Jalankan `node tools/music.mjs` dengan FFmpeg untuk membuat ulang lagu. Ikon dibuat di public/icon.svg. Font Orbitron dan Space Mono dibundel dari Fontsource, lisensi OFL ada pada masing-masing paket.
 
 ### Raptor Volt dan sedan Crush Yard
 
@@ -55,7 +58,7 @@ Arahkan truk ke deretan mobil 10 meter di kiri garis tengah. Lintasi dengan kece
 
 ## Permainan anak
 
-- **Aum** di HP atau **Spasi** di keyboard menghancurkan peti dalam radius 15 m. Jeda enam detik. Bunyi memerlukan izin audio dari layar utama.
+- **Aum** di HP atau **Spasi** di keyboard menghancurkan peti dalam radius 15 m. Jeda enam detik.
 - Tabrak salah satu dari delapan kotak ungu bertanda tanya. Selama tujuh detik aktif satu kekuatan acak. Tunggu efek selesai sebelum mengambil kotak lain. Dino Raksasa dan Dino Mini mengubah ukuran visual dan jangkauan interaksi, sementara ukuran sasis fisika tetap agar suspensi stabil. Gravitasi Bulan memperpanjang lompatan, Nitro Bebas aktif otomatis bersama gas, Magnet Bintang mengumpulkan bintang dalam radius 16 m, dan Ban Mantul membuat truk memantul.
 - Bintang bernilai 25 poin dasar. Sepuluh pin di kanan start bernilai 30 poin dasar per pin. Hantam pin depan saat semua masih berdiri dengan kecepatan minimal 8 m/s (sekitar 29 km/jam) untuk Strike dan bonus 250 poin dasar. Pin berjatuhan dengan animasi tanpa tambahan benda fisika.
 - Gelar di akhir ronde mengikuti aktivitas selama bermain. Semua pin, bintang, kotak dan kekuatan kembali ke kondisi awal saat main ulang.

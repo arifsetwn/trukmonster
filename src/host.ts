@@ -1,3 +1,4 @@
+import { createSound } from "./audio";
 import { Quality } from "./quality.ts";
 import { Pacing } from "./pacing.ts";
 import { io } from "socket.io-client";
@@ -28,9 +29,8 @@ let phase = "lobby",
   count = 3,
   toastUntil = 0,
   pausedFor = "",
-  sound = true,
-  context: AudioContext | undefined;
-let engine: OscillatorNode | undefined, volume: GainNode | undefined;
+  sound = true;
+const player = createSound();
 const labels: Record<string, string> = {
   lobby: "Lobi",
   practice: "Latihan",
@@ -53,40 +53,43 @@ ${button("play", "Mulai Main")}${button("learn", "Latihan")}
 <section hidden id="hud"><div id="score"></div><div id="time"></div>${button("stop", "Jeda")}<div id="toast"></div><div id="speed"></div><div id="nitro">NITRO <div><i></i></div></div><div id="bonus"></div><div id="lesson"></div></section>
 <section id="dialog" hidden></section><pre id="debug" hidden></pre>`;
 const dialog = el("dialog");
+function effect(type: string, value = 0, len = 0.14) {
+  if (!sound) return;
+  if (player.running) player.effect(type, value, len);
+  else if (ready && socket.connected)
+    socket.volatile.emit("fx", { type, value, len });
+}
 function tone(hz: number, len = 0.14) {
-  if (!context || !sound) return;
-  const a = context.createOscillator(),
-    g = context.createGain();
-  a.frequency.value = hz;
-  a.type = "triangle";
-  g.gain.setValueAtTime(0.12, context.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + len);
-  a.connect(g).connect(context.destination);
-  a.start();
-  a.stop(context.currentTime + len);
+  effect("tone", hz, len);
+}
+function mix() {
+  player.update(
+    sound,
+    phase,
+    sim.speed,
+    controls().gas,
+    sim.boost,
+    sim.fun.power === "Dino Mini",
+  );
 }
 function audio() {
-  if (sound && window.AudioContext) {
-    context ??= new AudioContext();
-    context.resume().catch(() => {});
-    if (!engine) {
-      engine = context.createOscillator();
-      volume = context.createGain();
-      engine.type = "sawtooth";
-      volume.gain.value = 0;
-      engine.connect(volume).connect(context.destination);
-      engine.start();
-    }
-  }
+  if (sound) player.unlock();
 }
-window.addEventListener("pointerdown", audio);
-el("audio").onclick = () => {
+function toggleSound() {
   sound = !sound;
-  el("audio").textContent = sound ? "Suara ON" : "Suara OFF";
-  if (sound) {
-    audio();
-    tone(540);
-  }
+  if (sound) audio();
+  mix();
+  state();
+}
+window.addEventListener("pointerdown", (e) => {
+  if (e.target !== el("audio")) audio();
+});
+window.addEventListener("touchend", (e) => {
+  if (e.target !== el("audio")) audio();
+});
+el("audio").onclick = () => {
+  if (sound && !player.running) audio();
+  else toggleSound();
 };
 el("quality").onclick = () => {
   quality.cycle();
@@ -102,15 +105,30 @@ function status() {
   el("hint").textContent = ready
     ? "Tekan Mulai di HP atau TV"
     : phone
-      ? "Pilih kontrol di HP"
+      ? "Joystick terhubung"
       : "Pindai QR untuk menyetir";
 }
 function state() {
+  const label = !sound
+    ? "Suara OFF"
+    : player.running
+      ? "Suara ON"
+      : ready
+        ? "Suara HP"
+        : "Aktifkan suara";
+  if (el("audio").textContent !== label) el("audio").textContent = label;
+  el("audio").dataset.music = String(player.musicReady && player.active());
+
   if (socket.connected)
     socket.emit("state", {
       phase,
       id: round,
       status: labels[phase],
+      sound,
+      phoneSound: sound && !player.running,
+      gas: controls().gas,
+      boost: sim.boost,
+      mini: sim.fun.power === "Dino Mini",
       hostResume: phase === "pause" && pausedFor !== "Jeda",
       score: sim.score.total,
       speed: sim.speed,
@@ -168,13 +186,8 @@ socket.on("action", (d, ack) => {
         "HP siap. Lanjutkan dari layar utama.";
     return;
   }
-  if (d.key === "calibrate") {
-    ready = false;
-    status();
-    if (remote) pause("Kalibrasi ulang HP");
-    return;
-  }
   if (!ready) return;
+  if (d.key === "sound") return toggleSound();
   if (d.key === "start" && ["lobby", "result"].includes(phase)) start(false);
   else if (remote) {
     if (d.key === "start" && phase === "pause" && pausedFor === "Jeda")
@@ -283,33 +296,7 @@ function toast(t: string) {
   el("toast").textContent = t;
   toastUntil = performance.now() + 1450;
 }
-let crunch: AudioBuffer | undefined;
-sim.onCrush = (stage) => {
-  if (!sound || !context) return;
-  const ctx = context;
-  if (!crunch) {
-    crunch = ctx.createBuffer(
-      1,
-      Math.floor(ctx.sampleRate * 0.26),
-      ctx.sampleRate,
-    );
-    const samples = crunch.getChannelData(0);
-    for (let i = 0; i < samples.length; i++)
-      samples[i] =
-        (Math.random() * 2 - 1) *
-        Math.exp((-5 * i) / samples.length) *
-        (0.45 + 0.55 * Math.cos(i * 0.0017));
-  }
-  const noise = ctx.createBufferSource(),
-    filter = ctx.createBiquadFilter(),
-    level = ctx.createGain();
-  noise.buffer = crunch;
-  filter.frequency.value = stage === 1 ? 2300 : 950;
-  level.gain.value = 0.45;
-  noise.connect(filter).connect(level).connect(ctx.destination);
-  noise.start();
-  tone(stage === 1 ? 112 : 69, 0.2);
-};
+sim.onCrush = (stage) => effect("crush", stage);
 sim.onGift = (label) => {
   toast(label + "!");
   tone(990, 0.4);
@@ -317,25 +304,7 @@ sim.onGift = (label) => {
 function roar() {
   if (!driving() || !sim.roar()) return;
   toast("RAAAWR!");
-  if (!context || !sound) return;
-  const ctx = context,
-    t = ctx.currentTime;
-  for (const hz of [146, 77]) {
-    const osc = ctx.createOscillator(),
-      gain = ctx.createGain(),
-      filter = ctx.createBiquadFilter();
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(hz, t);
-    osc.frequency.exponentialRampToValueAtTime(hz * 1.5, t + 0.14);
-    osc.frequency.exponentialRampToValueAtTime(hz * 0.37, t + 0.82);
-    filter.frequency.value = 530;
-    gain.gain.setValueAtTime(0.001, t);
-    gain.gain.linearRampToValueAtTime(0.18, t + 0.08);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.85);
-    osc.connect(filter).connect(gain).connect(ctx.destination);
-    osc.start();
-    osc.stop(t + 0.86);
-  }
+  effect("roar");
 }
 sim.onAward = (name, n) => {
   if (name === "Pin" && sim.fun.fallen.size > 1) return;
@@ -362,7 +331,8 @@ function controls() {
 }
 window.onkeydown = (e) => {
   const key = e.key.toLowerCase();
-  if (!e.repeat) audio();
+  if (!e.repeat && !(key === "enter" && document.activeElement === el("audio")))
+    audio();
   if (key === "f2") {
     el("debug").hidden = !el("debug").hidden;
     e.preventDefault();
@@ -409,7 +379,7 @@ window.onblur = () => {
 document.onvisibilitychange = () => {
   if (document.hidden) {
     pause("Layar tidak aktif");
-    if (volume) volume.gain.value = 0;
+    mix();
   }
   last = performance.now();
 };
@@ -535,20 +505,7 @@ function frame(now: number) {
   const sinceDraw = now - pacing.last;
   const render =
     (dirty || driving() || bench) && pacing.take(now, elapsed * 1000, dirty);
-  if (render && volume && context && engine && context.state === "running") {
-    volume.gain.setTargetAtTime(
-      sound && driving() ? (controls().gas ? 0.026 : 0.012) : 0,
-      context.currentTime,
-      0.05,
-    );
-    engine.frequency.setTargetAtTime(
-      (sim.fun.power === "Dino Mini" ? 105 : 37) +
-        sim.speed * 3 +
-        (sim.boost ? 22 : 0),
-      context.currentTime,
-      0.08,
-    );
-  }
+  if (render) mix();
   if (render) {
     // Resizing clears WebGL. Apply the decision immediately before drawing.
     if (screen3.height !== quality.height) {
@@ -574,6 +531,8 @@ function frame(now: number) {
   requestAnimationFrame(frame);
 }
 focus();
+mix();
+audio();
 if (bench) {
   el("debug").hidden = false;
   el("home").hidden = true;

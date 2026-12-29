@@ -14,10 +14,10 @@ export const points = {
 };
 type Stunt = keyof typeof points;
 export const empty = () => ({ x: 0, gas: false, brake: false, boost: false });
-export function tilt(deg: number, active: boolean) {
-  return Math.abs(deg) < (active ? 5 : 7)
-    ? 0
-    : Math.sign(deg) * Math.min(1, (Math.abs(deg) - 5) / 25);
+export function stickInput(x: number, y: number) {
+  const steering =
+    Math.sign(x) * Math.min(1, Math.max(0, (Math.abs(x) - 0.12) / 0.58));
+  return { x: steering, gas: y < -0.25, brake: y > 0.32, boost: false };
 }
 export class Score {
   total = 0;

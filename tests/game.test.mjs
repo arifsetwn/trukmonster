@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Sim, dt } from "../src/sim.ts";
-import { Score, Detector, tilt, empty } from "../src/rules.ts";
+import { Score, Detector, stickInput, empty } from "../src/rules.ts";
 function run(s, n, input = {}) {
   for (let i = 0; i < n; i++) {
     s.time += dt;
@@ -42,8 +42,10 @@ test("rem mengalahkan gas dan nitro, mundur setelah ditahan", () => {
   assert.equal(s.score.nitro, 50);
 });
 test("arah kemudi, deadzone dan saturasi", () => {
-  assert.equal(tilt(6, false), 0);
-  assert.equal(tilt(-40, true), -1);
+  assert.deepEqual(stickInput(0.1, 0.1), empty());
+  assert.equal(stickInput(0.7, -0.7).gas, true);
+  assert.equal(stickInput(0, 1).brake, true);
+  assert.equal(stickInput(-1, 0).x, -1);
   const s = new Sim();
   run(s, 110, { gas: true, x: 1 });
   assert.ok(s.chassis.position.x > 1);

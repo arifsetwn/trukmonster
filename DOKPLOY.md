@@ -20,7 +20,7 @@ Gunakan satu Application dari repositori [arifsetwn/trukmonster](https://github.
 2. Buat Application, pilih sumber dan pengaturan build di atas. Image sudah menetapkan `NODE_ENV=production` dan `PORT=3000`. Jika mengubah PORT, samakan Container Port di Domains.
 3. Tambahkan domain di root dan aktifkan HTTPS. Teruskan semua rute, termasuk WebSocket dan HTTP polling untuk `/socket.io/`. Tidak perlu membuka port 3000 ke internet. Lihat [panduan domain Dokploy](https://docs.dokploy.com/docs/core/domains/others).
 4. Jalankan Deploy. Tunggu status sehat dan sertifikat aktif. Verifikasi `/health`, `/`, `/game`, `/controller` dan `/benchmark` melalui domain tersebut.
-5. Buka game dari alamat HTTPS final. Pindai QR dari HP dan cek bahwa domain sama. Uji izin sensor, kemudi, Aum, jeda, sambung ulang dan main ulang. QR dibuat dari alamat yang dibuka di layar game.
+5. Buka game dari alamat HTTPS final. Pindai QR dari HP dan cek bahwa domain sama. Uji joystick, musik, Aum, jeda, sambung ulang dan main ulang. QR dibuat dari alamat yang dibuka di layar game.
 
 Ruang dan skor sesi hanya ada di memori. Beberapa replika dapat membuat HP terhubung ke proses berbeda dari layar game. Deploy ulang atau restart memutus sesi. Muat ulang layar game lalu pindai QR baru. Jika menggunakan auto-deploy dari main, jadwalkan push di luar sesi bermain.
 
@@ -35,4 +35,4 @@ GAME_URL=http://127.0.0.1:18473 node tests/browser.mjs
 docker stop trukmonster-qa
 ```
 
-Tes browser mensimulasikan HP lewat URL lokal. Verifikasi QR fisik dan sensor dilakukan melalui domain HTTPS final.
+Tes browser mensimulasikan HP lewat URL lokal. Verifikasi QR fisik dan audio dilakukan melalui domain HTTPS final.
